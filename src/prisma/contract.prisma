@@ -1,0 +1,80 @@
+// use prisma-8
+
+capabilities {
+  +postgres18
+  +postgresDriver
+}
+
+// ===================== USERS (email + password login) =====================
+model User {
+  id           Int            @id @default(autoincrement())
+  email        String         @unique
+  password     String // bcrypt hashed
+  name         String?
+  picture      String?
+  role         String         @default("USER") // USER | ADMIN
+  conversations Conversation[]
+  brandKit     BrandKit?
+  subscription Subscription?
+  createdAt    DateTime       @default(now()) @onCreate(now())
+  updatedAt    temporal.UpdatedAt
+
+  @@index([email])
+}
+
+// ===================== CHATS (sidebar, soft delete) =====================
+model Conversation {
+  id        Int        @id @default(autoincrement())
+  userId    Int
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String     @default("New Chat")
+  deletedAt DateTime? // soft delete: user ne hataya, admin ko dikhega
+  messages  Message[]
+  createdAt DateTime   @default(now()) @onCreate(now())
+  updatedAt temporal.UpdatedAt
+
+  @@index([userId])
+  @@index([userId, deletedAt])
+}
+
+// ===================== MESSAGES (chat history) =====================
+model Message {
+  id             Int          @id @default(autoincrement())
+  conversationId Int
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  role           String // user | assistant
+  text           String?
+  image          String? // uploaded image, base64
+  isPost         Boolean      @default(false) // AI-generated post (copy button ke liye)
+  createdAt      DateTime     @default(now()) @onCreate(now())
+
+  @@index([conversationId])
+}
+
+// ===================== BRAND KIT (optional, per user) =====================
+model BrandKit {
+  id        Int      @id @default(autoincrement())
+  userId    Int      @unique
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  brandName String?
+  tagline   String?
+  voice     String? // brand tone / voice
+  audience  String? // target audience
+  colors    String? // brand colors
+  notes     String? // extra info
+  createdAt DateTime @default(now()) @onCreate(now())
+  updatedAt temporal.UpdatedAt
+}
+
+// ===================== SUBSCRIPTION (schema only — pricing abhi display-only) =====================
+model Subscription {
+  id        Int       @id @default(autoincrement())
+  userId    Int       @unique
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  plan      String    @default("FREE") // FREE | MONTHLY | YEARLY | LIFETIME
+  status    String    @default("active") // active | expired | cancelled
+  startDate DateTime  @default(now())
+  endDate   DateTime?
+  createdAt DateTime  @default(now()) @onCreate(now())
+  updatedAt temporal.UpdatedAt
+}

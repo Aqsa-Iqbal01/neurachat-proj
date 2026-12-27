@@ -1,0 +1,50 @@
+import { NextResponse } from "next/server";
+import { db } from "@/prisma/db";
+import { getSession } from "@/lib/auth";
+
+// GET /api/stats — current user ka monthly usage (display-only, enforcement nahi)
+export async function GET() {
+  // try/catch se BAHAR — cookies() ki dynamic rejection React handle kare
+  const session = await getSession();
+
+  try {
+    if (!session) {
+      return NextResponse.json({ error: "Not authenticated." }, { status: 401 });
+    }
+
+    const conversations = await db.orm.public.Conversation
+      .where({ userId: session.userId })
+      .select("id")
+      .all();
+
+    const convIds = conversations.map((c) => c.id);
+
+    const startOfMonth = new Date();
+    startOfMonth.setDate(1);
+    startOfMonth.setHours(0, 0, 0, 0);
+
+    let postsThisMonth = 0;
+    if (convIds.length > 0) {
+      const rows = await db.orm.public.Message
+        .where((m) => m.conversationId.in(convIds))
+        .select("conversationId", "isPost", "createdAt")
+        .all();
+
+      postsThisMonth = rows.filter(
+        (r) => r.isPost && new Date(r.createdAt) >= startOfMonth
+      ).length;
+    }
+
+    return NextResponse.json({
+      postsThisMonth,
+      monthlyLimit: 20, // display-only — abhi enforce nahi hota
+      chats: convIds.length,
+    });
+  } catch (err) {
+    console.error("Stats error:", err);
+    return NextResponse.json(
+      { error: "Server error — please try again." },
+      { status: 500 }
+    );
+  }
+}
