@@ -31,6 +31,21 @@ interface ChatRow {
   messageCount: number;
 }
 
+interface AdminMessage {
+  id: number;
+  role: string; // user | assistant
+  text: string | null;
+  image: string | null;
+  isPost: boolean;
+  createdAt: string;
+}
+
+interface ChatDetail {
+  chat: { id: number; title: string; deleted: boolean };
+  owner: { id: number; email: string; name: string | null } | null;
+  messages: AdminMessage[];
+}
+
 function formatDate(value: string) {
   try {
     return new Date(value).toLocaleDateString("en-GB", {
@@ -49,6 +64,35 @@ export default function AdminPage() {
   const [recentChats, setRecentChats] = useState<ChatRow[]>([]);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
+
+  // Chat viewer — admin kisi bhi user ki messages padh sakta hai
+  const [chatDetail, setChatDetail] = useState<ChatDetail | null>(null);
+  const [chatLoading, setChatLoading] = useState(false);
+  const [chatError, setChatError] = useState("");
+
+  const openChat = async (chat: ChatRow) => {
+    setChatDetail(null);
+    setChatError("");
+    setChatLoading(true);
+    try {
+      const res = await fetch(`/api/admin/chats/${chat.id}`);
+      const data = await res.json();
+      if (!res.ok) {
+        setChatError(data.error || "Could not load this chat.");
+        return;
+      }
+      setChatDetail(data);
+    } catch {
+      setChatError("Network error — please try again.");
+    } finally {
+      setChatLoading(false);
+    }
+  };
+
+  const closeChat = () => {
+    setChatDetail(null);
+    setChatError("");
+  };
 
   useEffect(() => {
     (async () => {
@@ -237,8 +281,15 @@ export default function AdminPage() {
                 )}
                 {recentChats.map((c) => (
                   <tr key={c.id} className="border-t border-gray-100 hover:bg-orange-50/40">
-                    <td className="px-5 py-3 font-medium text-gray-900 max-w-[260px] truncate">
-                      {c.title}
+                    <td className="px-5 py-3 font-medium text-gray-900 max-w-[260px]">
+                      <span className="block truncate" title={c.title}>{c.title}</span>
+                      <button
+                        type="button"
+                        onClick={() => openChat(c)}
+                        className="mt-1 text-[11px] font-bold text-orange-600 hover:text-orange-700 hover:underline"
+                      >
+                        👁 View messages
+                      </button>
                     </td>
                     <td className="px-5 py-3 text-gray-600">{c.userEmail}</td>
                     <td className="px-5 py-3 text-gray-600">{c.messageCount}</td>
@@ -263,6 +314,101 @@ export default function AdminPage() {
           </div>
         </section>
       </div>
+
+      {/* ===== Chat Viewer Modal — admin user ki messages padhta hai ===== */}
+      {(chatLoading || chatError || chatDetail) && (
+        <div
+          className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4"
+          onClick={closeChat}
+        >
+          <div
+            className="bg-white rounded-2xl w-full max-w-2xl max-h-[85vh] flex flex-col shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Modal header */}
+            <div className="px-5 py-4 border-b border-gray-100 flex items-start justify-between gap-3">
+              <div className="min-w-0">
+                <h3 className="font-bold text-black truncate">
+                  {chatDetail ? chatDetail.chat.title : "Chat messages"}
+                </h3>
+                {chatDetail?.owner && (
+                  <p className="text-xs text-gray-500 mt-0.5">
+                    👤 {chatDetail.owner.name || "—"} · {chatDetail.owner.email}
+                    {chatDetail.chat.deleted && (
+                      <span className="ml-2 px-2 py-0.5 rounded-full bg-red-100 text-red-600 font-bold text-[10px]">
+                        🗑️ Deleted by user
+                      </span>
+                    )}
+                  </p>
+                )}
+              </div>
+              <button
+                type="button"
+                onClick={closeChat}
+                aria-label="Close"
+                className="p-1.5 rounded-lg text-gray-400 hover:text-black hover:bg-gray-100 transition-colors shrink-0"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+
+            {/* Modal body */}
+            <div className="flex-1 overflow-y-auto px-5 py-4 space-y-3">
+              {chatLoading && (
+                <p className="text-sm text-gray-500 text-center py-8">Loading messages…</p>
+              )}
+              {chatError && (
+                <p className="text-sm text-red-600 text-center py-8">{chatError}</p>
+              )}
+              {chatDetail && chatDetail.messages.length === 0 && (
+                <p className="text-sm text-gray-400 text-center py-8">No messages in this chat.</p>
+              )}
+              {chatDetail?.messages.map((m) => (
+                <div
+                  key={m.id}
+                  className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}
+                >
+                  <div
+                    className={`max-w-[85%] rounded-2xl px-4 py-3 text-sm leading-relaxed whitespace-pre-wrap ${
+                      m.role === "user"
+                        ? "bg-orange-500 text-white rounded-br-md"
+                        : "bg-gray-100 text-black border border-gray-200 rounded-bl-md"
+                    }`}
+                  >
+                    {m.image && (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={m.image}
+                        alt="User upload"
+                        className="rounded-lg mb-2 max-h-48 object-cover"
+                      />
+                    )}
+                    {m.text || (m.image ? "" : "(empty)")}
+                    {m.isPost && (
+                      <span className="block mt-2 text-[10px] font-bold opacity-70">
+                        📝 GENERATED POST
+                      </span>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Modal footer */}
+            <div className="px-5 py-3 border-t border-gray-100 flex justify-end">
+              <button
+                type="button"
+                onClick={closeChat}
+                className="px-4 py-2 rounded-xl bg-black hover:bg-gray-800 text-white text-sm font-semibold transition-colors"
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </main>
   );
 }

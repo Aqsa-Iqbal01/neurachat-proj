@@ -1,7 +1,7 @@
 "use client";
 
-import { Suspense, useState } from "react";
-import { useSearchParams } from "next/navigation";
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 
 type Mode = "login" | "register";
 
@@ -11,12 +11,32 @@ function LoginInner() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
   const [loading, setLoading] = useState(false);
-  const searchParams = useSearchParams();
+  const router = useRouter();
+
+  // Agar user pehle se logged in hai (Back button se /login par wapas aana)
+  // to login form mat dikhao — seedha home page par bhej do
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await fetch("/api/auth/me");
+        const data = await res.json();
+        if (!cancelled && data.user) router.replace("/");
+      } catch {
+        /* network error — login form hi rehne do */
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [router]);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError("");
+    setSuccess("");
     setLoading(true);
     try {
       const res = await fetch(`/api/auth/${mode}`, {
@@ -31,8 +51,17 @@ function LoginInner() {
         setError(data.error || "Something went wrong. Please try again.");
         return;
       }
-      const next = searchParams.get("next");
-      window.location.href = next && next.startsWith("/") ? next : "/generate";
+
+      if (mode === "register") {
+        // Account ban gaya — auto-login NAHI, ab user sign in kare
+        setSuccess("Account created! Please sign in to continue.");
+        setMode("login");
+        setPassword("");
+        return;
+      }
+
+      // Login ke baad HOME page — history se replace taaki Back par form na aaye
+      router.replace("/");
     } catch {
       setError("Network error — please check your connection and try again.");
     } finally {
@@ -107,6 +136,11 @@ function LoginInner() {
           </label>
 
           {error && <div className="auth-error">{error}</div>}
+          {success && (
+            <div className="auth-error" style={{ background: "#ebfbee", borderColor: "#b2f2bb", color: "#2b8a3e" }}>
+              {success}
+            </div>
+          )}
 
           <button type="submit" className="auth-submit" disabled={loading}>
             {loading
@@ -140,9 +174,5 @@ function LoginInner() {
 }
 
 export default function LoginPage() {
-  return (
-    <Suspense fallback={null}>
-      <LoginInner />
-    </Suspense>
-  );
+  return <LoginInner />;
 }

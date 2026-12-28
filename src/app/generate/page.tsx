@@ -178,6 +178,14 @@ export default function GeneratePage() {
         if (res.status === 401) {
           window.location.href = "/login";
         }
+        if (res.status === 429) {
+          // Monthly limit reached — friendly message (error prefix nahi)
+          return {
+            text: `🛑 Monthly Limit Reached\n\n${data.error || "You've used all 20 posts for this month. Your limit resets on the 1st of next month."}`,
+            isPost: false,
+            newConversationId: null,
+          };
+        }
         return {
           text: `⚠️ AI error: ${data.error || "Something went wrong."}\n\nPlease try again.`,
           isPost: false,
@@ -423,7 +431,7 @@ export default function GeneratePage() {
 
         {/* Sidebar footer — usage + user + logout */}
         <div className="p-4 border-t border-gray-200 space-y-3">
-          {/* Monthly usage (display only) */}
+          {/* Monthly usage — 20 posts/month (generate API mein enforced, 429) */}
           <div className="px-3 py-2.5 rounded-xl bg-white border border-gray-200">
             <div className="flex items-center justify-between text-xs font-semibold mb-1.5">
               <span className="text-gray-600">Posts this month</span>

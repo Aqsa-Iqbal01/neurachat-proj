@@ -110,6 +110,46 @@ export async function POST(request: Request) {
     const body: GenerateBody = await request.json();
     const { messages, image } = body;
 
+    // ===== MONTHLY LIMIT — 20 posts per account (puri platform par enforce) =====
+    const MONTHLY_POST_LIMIT = 20;
+    const startOfMonth = new Date();
+    startOfMonth.setDate(1);
+    startOfMonth.setHours(0, 0, 0, 0);
+
+    try {
+      const convs = await db.orm.public.Conversation
+        .where({ userId: session.userId })
+        .select("id")
+        .all();
+      const convIds = convs.map((c) => c.id);
+
+      let postsThisMonth = 0;
+      if (convIds.length > 0) {
+        const rows = await db.orm.public.Message
+          .where((m) => m.conversationId.in(convIds))
+          .select("isPost", "createdAt")
+          .all();
+        postsThisMonth = rows.filter(
+          (r) => r.isPost && new Date(r.createdAt) >= startOfMonth
+        ).length;
+      }
+
+      if (postsThisMonth >= MONTHLY_POST_LIMIT) {
+        return NextResponse.json(
+          {
+            error: `You've used all ${MONTHLY_POST_LIMIT} posts for this month. Your limit resets on the 1st of next month.`,
+            limitReached: true,
+            postsThisMonth,
+            monthlyLimit: MONTHLY_POST_LIMIT,
+          },
+          { status: 429 }
+        );
+      }
+    } catch (limitErr) {
+      // Limit check fail ho to generate mat roko (DB outage mein app chalti rahe)
+      console.error("Monthly limit check failed:", limitErr);
+    }
+
     // Chat save — conversation ka setup (DB fail ho toh generate phir bhi chale)
     let conversationId: number | null =
       typeof body.conversationId === "number" && Number.isFinite(body.conversationId)

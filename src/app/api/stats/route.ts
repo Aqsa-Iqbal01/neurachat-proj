@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { db } from "@/prisma/db";
 import { getSession } from "@/lib/auth";
 
-// GET /api/stats — current user ka monthly usage (display-only, enforcement nahi)
+// GET /api/stats — current user ka monthly usage (20 posts/month — ab generate route mein ENFORCED)
 export async function GET() {
   // try/catch se BAHAR — cookies() ki dynamic rejection React handle kare
   const session = await getSession();
@@ -37,7 +37,7 @@ export async function GET() {
 
     return NextResponse.json({
       postsThisMonth,
-      monthlyLimit: 20, // display-only — abhi enforce nahi hota
+      monthlyLimit: 20, // generate route mein enforce hota hai (429)
       chats: convIds.length,
     });
   } catch (err) {

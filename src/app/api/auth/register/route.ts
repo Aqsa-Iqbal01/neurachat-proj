@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import { db } from "@/prisma/db";
-import { createSession } from "@/lib/auth";
 
 // POST /api/auth/register — naya account banata hai
+// NOTE: Session yahan NAHI banta — user login page par sign in karega
 export async function POST(request: Request) {
   try {
     const body = await request.json().catch(() => null);
@@ -44,7 +44,7 @@ export async function POST(request: Request) {
       role,
     });
 
-    await createSession({ userId: user.id, email: user.email, role: user.role });
+    // Auto-login NAHI — user ko login page par sign in karna hoga
     return NextResponse.json({ ok: true, role: user.role });
   } catch (err) {
     console.error("Register error:", err);

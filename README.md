@@ -10,7 +10,8 @@ Upload an image, chat with AI, and generate perfect social media captions, hasht
 - 💬 Chat history sidebar with soft delete (admin can still see deleted chats)
 - 🤖 Gemini-powered content generation (asks for platform & audience first)
 - 🛡️ Role-gated admin dashboard (`/admin`)
-- 📊 Display-only monthly post counter (20 posts/month)
+- 📊 Monthly post counter — **20 posts/month enforced** (429 after limit)
+- 👁️ Admin can read any user's chat messages
 - 💎 3D-style pricing cards (Monthly / Yearly / Lifetime — display only)
 - 🎨 Landing page with interactive 3D robot (Three.js)
 

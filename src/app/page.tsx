@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Robot3D from "@/components/Robot3D";
+import HeaderAuth from "@/components/HeaderAuth";
 
 export default function Home() {
   return (
@@ -30,18 +31,7 @@ export default function Home() {
           >
             Pricing
           </a>
-          <Link
-            href="/login"
-            className="hidden sm:block text-sm font-medium text-gray-600 hover:text-orange-500 transition-colors"
-          >
-            Sign in
-          </Link>
-          <Link
-            href="/login"
-            className="px-5 py-2.5 rounded-xl font-semibold text-white bg-orange-500 hover:bg-orange-600 transition-all hover:shadow-[0_0_20px_rgba(255,107,0,0.4)]"
-          >
-            Get Started 🚀
-          </Link>
+          <HeaderAuth />
         </div>
       </div>
 
