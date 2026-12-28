@@ -114,6 +114,7 @@ export default function GeneratePage() {
   const [conversationId, setConversationId] = useState<number | null>(null);
   const [me, setMe] = useState<Me | null>(null);
   const [postsThisMonth, setPostsThisMonth] = useState(0);
+  const [allUsersPosts, setAllUsersPosts] = useState<number | null>(null); // ADMIN: saare users ki posts
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [loadingChat, setLoadingChat] = useState(false);
 
@@ -123,6 +124,7 @@ export default function GeneratePage() {
       if (res.ok) {
         const data = await res.json();
         setPostsThisMonth(data.postsThisMonth ?? 0);
+        setAllUsersPosts(data.allUsersPostsThisMonth ?? null);
       }
     } catch {
       /* ignore */
@@ -421,7 +423,7 @@ export default function GeneratePage() {
                 onClick={(e) => handleDeleteChat(e, chat)}
                 title="Delete chat"
                 aria-label="Delete chat"
-                className="opacity-0 group-hover:opacity-100 p-1 rounded-md text-gray-400 hover:text-red-600 hover:bg-red-50 transition-all shrink-0"
+                className="opacity-100 md:opacity-0 md:group-hover:opacity-100 p-1 rounded-md text-gray-400 hover:text-red-600 hover:bg-red-50 transition-all shrink-0"
               >
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
@@ -444,26 +446,39 @@ export default function GeneratePage() {
 
         {/* Sidebar footer — usage + user + logout */}
         <div className="p-4 border-t border-gray-200 space-y-3">
-          {/* Monthly usage — 20 posts/month (generate API mein enforced, 429) */}
-          <div className="px-3 py-2.5 rounded-xl bg-white border border-gray-200">
-            <div className="flex items-center justify-between text-xs font-semibold mb-1.5">
-              <span className="text-gray-600">Posts this month</span>
-              <span className="text-orange-600">
-                {postsThisMonth}/{monthlyLimit}
-              </span>
+          {/* Monthly usage — 20 posts/month (generate API mein enforced, 429)
+              ADMIN ko saare users ka monthly total dikhta hai, apna X/20 chhote mein */}
+          {me?.role === "ADMIN" && allUsersPosts !== null ? (
+            <div className="px-3 py-2.5 rounded-xl bg-white border border-gray-200">
+              <div className="flex items-center justify-between text-xs font-semibold">
+                <span className="text-gray-600">Posts this month (all users)</span>
+                <span className="text-orange-600">{allUsersPosts}</span>
+              </div>
+              <p className="text-[11px] text-gray-500 mt-1.5">
+                Your posts: {postsThisMonth}/{monthlyLimit}
+              </p>
             </div>
-            <div className="h-1.5 bg-gray-100 rounded-full overflow-hidden">
-              <div
-                className="h-full bg-orange-500 rounded-full transition-all"
-                style={{
-                  width: `${Math.min(
-                    100,
-                    (postsThisMonth / monthlyLimit) * 100
-                  )}%`,
-                }}
-              />
+          ) : (
+            <div className="px-3 py-2.5 rounded-xl bg-white border border-gray-200">
+              <div className="flex items-center justify-between text-xs font-semibold mb-1.5">
+                <span className="text-gray-600">Posts this month</span>
+                <span className="text-orange-600">
+                  {postsThisMonth}/{monthlyLimit}
+                </span>
+              </div>
+              <div className="h-1.5 bg-gray-100 rounded-full overflow-hidden">
+                <div
+                  className="h-full bg-orange-500 rounded-full transition-all"
+                  style={{
+                    width: `${Math.min(
+                      100,
+                      (postsThisMonth / monthlyLimit) * 100
+                    )}%`,
+                  }}
+                />
+              </div>
             </div>
-          </div>
+          )}
 
           {/* User info */}
           <div className="flex items-center justify-between gap-2">
@@ -557,9 +572,11 @@ export default function GeneratePage() {
             </Link>
           </div>
 
-          {/* Mobile posts counter */}
+          {/* Mobile posts counter — admin: saare users ka total */}
           <span className="md:hidden text-xs font-bold text-orange-600 bg-orange-50 border border-orange-200 px-2.5 py-1.5 rounded-lg">
-            {postsThisMonth}/{monthlyLimit} posts
+            {me?.role === "ADMIN" && allUsersPosts !== null
+              ? `${allUsersPosts} posts (all users)`
+              : `${postsThisMonth}/${monthlyLimit} posts`}
           </span>
         </header>
 
@@ -654,7 +671,7 @@ export default function GeneratePage() {
               </div>
             )}
 
-            <div className="flex items-end gap-3 bg-white rounded-2xl p-4 border-2 border-orange-300 shadow-lg shadow-orange-100 transition-all">
+            <div className="flex items-end gap-2 sm:gap-3 bg-white rounded-2xl p-3 sm:p-4 border-2 border-orange-300 shadow-lg shadow-orange-100 transition-all">
               {/* Image upload icon */}
               <button
                 onClick={() => fileInputRef.current?.click()}
@@ -689,13 +706,13 @@ export default function GeneratePage() {
                     : "Write your post details (topic, platform, target audience, tone, language)..."
                 }
                 rows={1}
-                className="flex-1 bg-transparent resize-none outline-none text-base max-h-32 font-medium text-black placeholder-gray-500"
+                className="flex-1 min-w-0 bg-transparent resize-none outline-none text-base max-h-32 font-medium text-black placeholder-gray-500"
               />
 
               <button
                 onClick={handleSend}
                 disabled={!canSend}
-                className={`px-6 py-3 rounded-xl font-semibold transition-all shrink-0 text-base ${
+                className={`px-4 sm:px-6 py-3 rounded-xl font-semibold transition-all shrink-0 text-sm sm:text-base ${
                   canSend
                     ? "text-white bg-orange-500 hover:bg-orange-600 hover:shadow-[0_0_20px_rgba(255,107,0,0.4)]"
                     : "text-gray-400 bg-gray-100 cursor-not-allowed"

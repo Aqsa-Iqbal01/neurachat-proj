@@ -4,7 +4,7 @@ import HeaderAuth from "@/components/HeaderAuth";
 
 export default function Home() {
   return (
-    <main className="flex flex-col flex-1 items-center justify-center relative overflow-hidden px-6 py-16 bg-white">
+    <main className="flex flex-col flex-1 items-center justify-center relative overflow-hidden px-4 sm:px-6 py-12 sm:py-16 bg-white">
       {/* ===== Orange Floating Orbs (Background) ===== */}
       <div className="absolute top-20 left-20 w-72 h-72 rounded-full bg-orange-200/40 blur-3xl animate-float pointer-events-none" />
       <div
@@ -14,17 +14,19 @@ export default function Home() {
       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] rounded-full bg-orange-50/60 blur-3xl animate-spin-slow pointer-events-none" />
 
       {/* ===== Header ===== */}
-      <div className="relative z-10 w-full max-w-6xl flex items-center justify-between mb-10">
-        <div className="flex items-center gap-3">
-          <span className="text-3xl">🤖</span>
-          <div>
-            <h1 className="text-2xl font-bold text-black">
+      <div className="relative z-10 w-full max-w-6xl flex items-center justify-between gap-3 mb-6 sm:mb-10">
+        <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+          <span className="text-2xl sm:text-3xl">🤖</span>
+          <div className="min-w-0">
+            <h1 className="text-xl sm:text-2xl font-bold text-black">
               Neural<span className="text-orange-500">Chat</span>
             </h1>
-            <p className="text-xs text-gray-500">AI Content Generator</p>
+            <p className="text-[11px] sm:text-xs text-gray-500">
+              AI Content Generator
+            </p>
           </div>
         </div>
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-2 sm:gap-4 shrink-0">
           <a
             href="#pricing"
             className="hidden sm:block text-sm font-medium text-gray-600 hover:text-orange-500 transition-colors"
@@ -45,14 +47,14 @@ export default function Home() {
         </div>
 
         {/* Title */}
-        <h2 className="text-4xl sm:text-6xl font-bold leading-tight tracking-tight text-black">
+        <h2 className="text-3xl sm:text-5xl lg:text-6xl font-bold leading-tight tracking-tight text-black">
           Create <span className="text-orange-500">Stunning</span>
           <br />
           Social Media <span className="text-orange-500">Content</span>
         </h2>
 
         {/* Subtitle */}
-        <p className="mt-5 text-lg text-gray-600 max-w-2xl leading-relaxed">
+        <p className="mt-4 sm:mt-5 text-base sm:text-lg text-gray-600 max-w-2xl leading-relaxed">
           Upload an image — our AI asks the right questions, then generates
           perfect captions, hashtags & SEO keywords in{" "}
           <span className="text-orange-500 font-semibold">any language</span>,
@@ -60,16 +62,16 @@ export default function Home() {
         </p>
 
         {/* CTA Buttons */}
-        <div className="mt-8 flex flex-col sm:flex-row gap-4">
+        <div className="mt-6 sm:mt-8 w-full sm:w-auto flex flex-col sm:flex-row gap-3 sm:gap-4">
           <Link
             href="/generate"
-            className="px-8 py-4 rounded-xl font-semibold text-white bg-orange-500 hover:bg-orange-600 transition-all duration-300 hover:scale-105 hover:shadow-[0_0_30px_rgba(255,107,0,0.5)]"
+            className="w-full sm:w-auto justify-center px-6 sm:px-8 py-3.5 sm:py-4 rounded-xl font-semibold text-white bg-orange-500 hover:bg-orange-600 transition-all duration-300 hover:scale-105 hover:shadow-[0_0_30px_rgba(255,107,0,0.5)]"
           >
             🚀 Start Generating — Free
           </Link>
           <Link
             href="/generate"
-            className="px-8 py-4 rounded-xl font-semibold text-black bg-white border-2 border-orange-200 hover:border-orange-400 transition-all duration-300 hover:scale-105"
+            className="w-full sm:w-auto justify-center px-6 sm:px-8 py-3.5 sm:py-4 rounded-xl font-semibold text-black bg-white border-2 border-orange-200 hover:border-orange-400 transition-all duration-300 hover:scale-105"
           >
             ✨ See How It Works
           </Link>
@@ -85,7 +87,7 @@ export default function Home() {
       </div>
 
       {/* ===== Feature Cards ===== */}
-      <div className="relative z-10 mt-12 grid grid-cols-1 sm:grid-cols-3 gap-6 max-w-4xl w-full">
+      <div className="relative z-10 mt-10 sm:mt-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 max-w-4xl w-full">
         {[
           {
             icon: "📸",
@@ -130,7 +132,7 @@ export default function Home() {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 items-stretch">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8 items-stretch">
           {/* Monthly */}
           <div className="price-card-3d">
             <div className="price-card-face bg-white border-2 border-orange-100">

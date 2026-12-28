@@ -273,7 +273,7 @@ function Robot() {
 // ===== Main Export =====
 export default function Robot3D() {
   return (
-    <div className="w-full h-[450px] sm:h-[550px]">
+    <div className="w-full h-[320px] sm:h-[450px] lg:h-[550px]">
       <Canvas
         camera={{ position: [0, 0, 8], fov: 40 }}
         gl={{ antialias: true, alpha: true }}

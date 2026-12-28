@@ -79,9 +79,9 @@ export default function HeaderAuth() {
         </Link>
         <Link
           href="/login"
-          className="px-5 py-2.5 rounded-xl font-semibold text-white bg-orange-500 hover:bg-orange-600 transition-all hover:shadow-[0_0_20px_rgba(255,107,0,0.4)]"
+          className="px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-xl font-semibold text-white bg-orange-500 hover:bg-orange-600 transition-all hover:shadow-[0_0_20px_rgba(255,107,0,0.4)] whitespace-nowrap text-sm sm:text-base"
         >
-          Get Started 🚀
+          Get Started<span className="hidden sm:inline"> 🚀</span>
         </Link>
       </>
     );
@@ -117,7 +117,7 @@ export default function HeaderAuth() {
       </button>
 
       {open && (
-        <div className="absolute right-0 mt-2 w-60 rounded-xl bg-white border border-orange-200 shadow-lg overflow-hidden z-50">
+        <div className="absolute right-0 mt-2 w-60 max-w-[calc(100vw-2rem)] rounded-xl bg-white border border-orange-200 shadow-lg overflow-hidden z-50">
           <div className="px-4 py-3 border-b border-orange-50 bg-orange-50/50">
             <p className="text-sm font-bold text-black truncate">
               {me.name || me.email}

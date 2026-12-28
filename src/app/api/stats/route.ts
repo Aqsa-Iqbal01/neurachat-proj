@@ -35,8 +35,29 @@ export async function GET() {
       ).length;
     }
 
+    // ADMIN ke liye: saare users ki total posts this month (sidebar mein dikhane ke liye)
+    let allUsersPostsThisMonth: number | null = null;
+    if (session.role === "ADMIN") {
+      const allConv = await db.orm.public.Conversation
+        .select("id")
+        .all();
+      const allIds = allConv.map((c) => c.id);
+      if (allIds.length > 0) {
+        const allRows = await db.orm.public.Message
+          .where((m) => m.conversationId.in(allIds))
+          .select("isPost", "createdAt")
+          .all();
+        allUsersPostsThisMonth = allRows.filter(
+          (r) => r.isPost && new Date(r.createdAt) >= startOfMonth
+        ).length;
+      } else {
+        allUsersPostsThisMonth = 0;
+      }
+    }
+
     return NextResponse.json({
       postsThisMonth,
+      allUsersPostsThisMonth, // sirf ADMIN ke liye (warna null)
       monthlyLimit: 20, // generate route mein enforce hota hai (429)
       chats: convIds.length,
     });

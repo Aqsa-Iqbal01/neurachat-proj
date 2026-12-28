@@ -354,3 +354,83 @@ body {
   align-items: center;
   gap: 8px;
 }
+
+/* ===== Mobile / Small Screen Adjustments ===== */
+body {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+@media (max-width: 480px) {
+  /* Login / Register card — chhote screens par compact */
+  .auth-page {
+    padding: 16px;
+    align-items: flex-start;
+    padding-top: 40px;
+  }
+
+  .auth-card {
+    padding: 26px 18px;
+    border-radius: 16px;
+  }
+
+  .auth-logo {
+    font-size: 16px;
+    margin-bottom: 14px;
+  }
+
+  .auth-title {
+    font-size: 22px;
+  }
+
+  .auth-sub {
+    font-size: 13px;
+    margin-bottom: 18px;
+  }
+
+  .auth-tabs {
+    margin-bottom: 16px;
+    padding: 4px;
+  }
+
+  .auth-tab {
+    padding: 9px 6px;
+    font-size: 13px;
+  }
+
+  .auth-form {
+    gap: 13px;
+  }
+
+  /* 16px = iOS Safari auto-zoom rokta hai */
+  .auth-field input {
+    font-size: 16px;
+    padding: 12px 13px;
+  }
+
+  .auth-submit {
+    padding: 14px;
+    font-size: 15px;
+  }
+
+  .auth-switch {
+    font-size: 13px;
+  }
+
+  .auth-switch button {
+    font-size: 13px;
+  }
+
+  /* Pricing cards — mobile par flat (stacked hone par 3D tilt ajeeb lagta) */
+  .price-card-3d .price-card-face,
+  .price-card-3d:nth-child(1) .price-card-face,
+  .price-card-3d:nth-child(3) .price-card-face,
+  .price-card-featured .price-card-face {
+    transform: none;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
+  }
+
+  .price-card-face {
+    padding: 24px 20px;
+  }
+}
