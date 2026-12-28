@@ -5,6 +5,25 @@ import { useRouter } from "next/navigation";
 
 type Mode = "login" | "register";
 
+// Proxy /login?next=/generate par bhejta hai — login ke baad usi page par jao.
+// Sirf relative path allow (open-redirect protection): "/" se shuru ho, "//" ya /login na ho.
+function getNextPath(): string {
+  try {
+    const next = new URLSearchParams(window.location.search).get("next");
+    if (
+      next &&
+      next.startsWith("/") &&
+      !next.startsWith("//") &&
+      !next.startsWith("/login")
+    ) {
+      return next;
+    }
+  } catch {
+    /* ignore */
+  }
+  return "/";
+}
+
 function LoginInner() {
   const [mode, setMode] = useState<Mode>("login");
   const [name, setName] = useState("");
@@ -15,15 +34,15 @@ function LoginInner() {
   const [loading, setLoading] = useState(false);
   const router = useRouter();
 
-  // Agar user pehle se logged in hai (Back button se /login par wapas aana)
-  // to login form mat dikhao — seedha home page par bhej do
+  // Agar user pehle se logged in hai (Back button se /login par wapas aana,
+  // ya proxy se ?next ke saath aana) to login form mat dikhao — seedha us page par bhej do
   useEffect(() => {
     let cancelled = false;
     (async () => {
       try {
         const res = await fetch("/api/auth/me");
         const data = await res.json();
-        if (!cancelled && data.user) router.replace("/");
+        if (!cancelled && data.user) router.replace(getNextPath());
       } catch {
         /* network error — login form hi rehne do */
       }
@@ -60,8 +79,9 @@ function LoginInner() {
         return;
       }
 
-      // Login ke baad HOME page — history se replace taaki Back par form na aaye
-      router.replace("/");
+      // Login ke baad — ?next ho to usi page par, warna HOME page
+      // (history se replace taaki Back par form na aaye)
+      router.replace(getNextPath());
     } catch {
       setError("Network error — please check your connection and try again.");
     } finally {

@@ -136,7 +136,7 @@ export default function GeneratePage() {
         const meRes = await fetch("/api/auth/me");
         const meData = await meRes.json();
         if (!meData.user) {
-          window.location.href = "/login";
+          window.location.href = "/login?next=/generate";
           return;
         }
         setMe(meData.user);
@@ -176,12 +176,25 @@ export default function GeneratePage() {
       const data = await res.json();
       if (!res.ok || data.error) {
         if (res.status === 401) {
-          window.location.href = "/login";
+          window.location.href = "/login?next=/generate";
+          return {
+            text: "🔐 Session expired — please sign in again.",
+            isPost: false,
+            newConversationId: null,
+          };
         }
-        if (res.status === 429) {
+        if (res.status === 429 && data.limitReached) {
           // Monthly limit reached — friendly message (error prefix nahi)
           return {
             text: `🛑 Monthly Limit Reached\n\n${data.error || "You've used all 20 posts for this month. Your limit resets on the 1st of next month."}`,
+            isPost: false,
+            newConversationId: null,
+          };
+        }
+        if (res.status === 429 || res.status === 503) {
+          // Gemini high demand (server par auto-retry ke baad bhi fail hua)
+          return {
+            text: `⏳ AI is busy right now\n\n${data.error || "The AI model is experiencing high demand. Please try again in a few seconds."}`,
             isPost: false,
             newConversationId: null,
           };

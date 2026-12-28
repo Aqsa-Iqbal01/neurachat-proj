@@ -199,31 +199,55 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Messages are required." }, { status: 400 });
     }
 
-    const res = await fetch(`${API_URL}/${MODEL}:generateContent`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "x-goog-api-key": apiKey,
-      },
-      body: JSON.stringify({
-        systemInstruction: {
-          parts: [{ text: getSystemPrompt(Boolean(image)) }],
-        },
-        contents: buildContents(messages, image),
-        generationConfig: {
-          temperature: 0.85,
-          maxOutputTokens: 1024,
-        },
-      }),
-      cache: "no-store",
-    });
+    // Gemini high demand (429/503) par auto-retry — backoff ke saath
+    const MAX_ATTEMPTS = 3;
+    let res: Response | null = null;
+    let data: {
+      candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
+      error?: { message?: string };
+    } | null = null;
 
-    const data = await res.json();
+    for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
+      res = await fetch(`${API_URL}/${MODEL}:generateContent`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-goog-api-key": apiKey,
+        },
+        body: JSON.stringify({
+          systemInstruction: {
+            parts: [{ text: getSystemPrompt(Boolean(image)) }],
+          },
+          contents: buildContents(messages, image),
+          generationConfig: {
+            temperature: 0.85,
+            maxOutputTokens: 1024,
+          },
+        }),
+        cache: "no-store",
+      });
 
-    if (!res.ok) {
-      const msg = data?.error?.message || `Gemini API error (${res.status})`;
+      data = await res.json().catch(() => null);
+
+      if (res.ok) break;
+
+      // High demand / rate limit — thodi der baad dobara try karo
+      const busy = res.status === 429 || res.status === 503;
+      if (busy && attempt < MAX_ATTEMPTS) {
+        await new Promise((r) => setTimeout(r, attempt * 1500)); // 1.5s, 3s
+        continue;
+      }
+      break;
+    }
+
+    if (!res || !res.ok) {
+      const status = res?.status ?? 502;
+      const busy = status === 429 || status === 503;
+      const msg = busy
+        ? "The AI model is experiencing high demand. Please try again in a few seconds."
+        : data?.error?.message || `Gemini API error (${status})`;
       console.error("Gemini error:", msg);
-      return NextResponse.json({ error: msg }, { status: res.status });
+      return NextResponse.json({ error: msg }, { status: busy ? 503 : status });
     }
 
     const parts = data?.candidates?.[0]?.content?.parts || [];
