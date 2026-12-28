@@ -149,8 +149,10 @@ export default function AdminPage() {
     { label: "Total Messages", value: summary?.messages ?? 0, icon: "✉️" },
     { label: "Posts Generated", value: summary?.postsTotal ?? 0, icon: "📝" },
     {
-      label: "Posts This Month",
-      value: `${summary?.postsThisMonth ?? 0}/20`,
+      // Ye saare users ka monthly total hai — 20 limit HAR ACCOUNT ki hai,
+      // isliye yahan "/20" nahi dikhana (per-user limit generate page par dikhti hai)
+      label: "Posts This Month (all users)",
+      value: summary?.postsThisMonth ?? 0,
       icon: "📅",
     },
   ];
